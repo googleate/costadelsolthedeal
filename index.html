@@ -1421,13 +1421,15 @@ const Game = {
       events.push({icon:'🚗', title:'Car Accident', msg:`Repair bill after a car accident: −€1,500.`, type:'neg'});
     }
 
-    // Christmas expenses: once a year, every 12 months (month 12, 24, 36…)
+    // Annual taxes: once a year, every 12 months (month 12, 24, 36…) — 35% of annual profit
     if(month>0 && month%12===0){
-      const cost=Math.round(nw*0.10);
+      // Annual profit = salary*12 + net rental income*12 (flow already computed this month)
+      const annualProfit = Math.max(0, s.salary*12 + s.props.reduce((a,p)=>a+(p.netRent>0?p.netRent:0),0)*12);
+      const cost=Math.round(annualProfit*0.35);
       if(cost>0){
         s.cash-=cost;
-        this.addLog('neg','Christmas Expenses',`🎄 Christmas season — you spent 10% of your net worth: −${fmtFull(cost)}.`, null);
-        events.push({icon:'🎄', title:'Christmas Expenses', msg:`Season spending hit your account: −${fmtFull(cost)} (10% of net worth).`, type:'neg'});
+        this.addLog('neg','Annual Taxes',`🏛️ Tax year end — 35% income tax on annual profit (${fmtFull(annualProfit)}): −${fmtFull(cost)}.`, null);
+        events.push({icon:'🏛️', title:'Annual Taxes', msg:`35% income tax on annual profit (${fmtFull(annualProfit)}): −${fmtFull(cost)}.`, type:'neg'});
       }
     }
 
