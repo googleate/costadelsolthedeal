@@ -563,12 +563,12 @@ const pick = arr => arr[Math.floor(Math.random()*arr.length)];
 // ---- Data from GDD ----
 // ppm = precio medio €/m² (datos reales Costa del Sol 2025-26, idealista/fotocasa/Engel&Völkers)
 const ZONES = [
-  {id:'fuengirola', name:'Fuengirola',  ppm:4500, yieldPct:.100, reval:.05, unlock:0,       tag:'Alto (turismo)', dev:'Lomas del Higuerón'},
-  {id:'benalmadena',name:'Benalmádena', ppm:4150, yieldPct:.100, reval:.03, unlock:300000,  tag:'Alto', dev:'Alba Benalmádena'},
-  {id:'mijas',      name:'Mijas Costa', ppm:3800, yieldPct:.095, reval:.045,unlock:300000,  tag:'Alto', dev:'Mijas Seaviews'},
-  {id:'estepona',   name:'Estepona',    ppm:4330, yieldPct:.085, reval:.06, unlock:500000,  tag:'Medio-Alto', dev:'Mirador Estepona', developing:true},
-  {id:'marbella',   name:'Marbella East',ppm:4700,yieldPct:.070, reval:.075,unlock:800000,  tag:'Medio', dev:'Soul Marbella', developing:true},
-  {id:'banus',      name:'Puerto Banús / Golden Mile', ppm:6000, yieldPct:.055, reval:.09, unlock:2000000, tag:'Bajo', dev:'Golden Banús', developing:true},
+  {id:'fuengirola', name:'Fuengirola',  ppm:4500, yieldPct:.100, reval:.05, unlock:0,       tag:'High (tourism)', dev:'Lomas del Higuerón'},
+  {id:'benalmadena',name:'Benalmádena', ppm:4150, yieldPct:.100, reval:.03, unlock:300000,  tag:'High', dev:'Alba Benalmádena'},
+  {id:'mijas',      name:'Mijas Costa', ppm:3800, yieldPct:.095, reval:.045,unlock:300000,  tag:'High', dev:'Mijas Seaviews'},
+  {id:'estepona',   name:'Estepona',    ppm:4330, yieldPct:.085, reval:.06, unlock:500000,  tag:'Mid-High', dev:'Mirador Estepona', developing:true},
+  {id:'marbella',   name:'Marbella East',ppm:4700,yieldPct:.070, reval:.075,unlock:800000,  tag:'Mid', dev:'Soul Marbella', developing:true},
+  {id:'banus',      name:'Puerto Banús / Golden Mile', ppm:6000, yieldPct:.055, reval:.09, unlock:2000000, tag:'Low', dev:'Golden Banús', developing:true},
 ];
 ZONES.forEach(z=>z.price=Math.round(z.ppm*95)); // precio medio de referencia (~95 m²)
 // tamyears old realistas por nº de dormitorios [min,max] m²
@@ -591,7 +591,7 @@ const RATE_MONTHS = 360; // 30and (plazo por defecto)
 const DEATH_AGE = 85;    // fin de la partida por edad
 const OBJECTIVES = {
   freedom:     {id:'freedom',     icon:'🌴', name:'Financial Freedom', short:'€100K cash flow/month', target:100000,     metric:g=>g.s.flow,     verb:'monthly cash flow'},
-  prestige:    {id:'prestige',    icon:'🏛️', name:'Persona de prestigio', short:'€10M de patrimonio',  target:10000000,   metric:g=>g.netWorth(), verb:'patrimonio neto'},
+  prestige:    {id:'prestige',    icon:'🏛️', name:'Prestige', short:'€10M net worth',  target:10000000,   metric:g=>g.netWorth(), verb:'net worth'},
   billionaire: {id:'billionaire', icon:'💰', name:'Billionaire',      short:'€100M cash',   target:100000000,  metric:g=>g.s.cash,     verb:'cash'},
 };
 // Perfiles de edad (aleatorio al empezar). term = plazo máx. de hipoteca (meses). start = edad inicial; se muere a los 85.
@@ -647,7 +647,7 @@ const Game = {
     document.getElementById('end').classList.remove('on');
     document.getElementById('hAvatar').src=A.img;
     const yrs=DEATH_AGE-A.start;
-    this.addLog('gold','Inicio',`You are ${A.name.toLowerCase()} (${A.start} years old). You start with ${fmtFull(A.cash)} and ${fmtFull(A.salary)}/month. Mortgages up to ${Math.round(A.term/12)} years. You have ${yrs} years (${deathMonth} months) until age ${DEATH_AGE}.`);
+    this.addLog('gold','Start',`You are ${A.name.toLowerCase()} (${A.start} years old). You start with ${fmtFull(A.cash)} and ${fmtFull(A.salary)}/month. Mortgages up to ${Math.round(A.term/12)} years. You have ${yrs} years (${deathMonth} months) until age ${DEATH_AGE}.`);
     this.addLog('gold','Goal',`${O.icon} Your goal: <b>${O.name}</b> — ${O.short}.`);
     this.replenishMarket(true);   // stock inicial
     this.render();
@@ -668,7 +668,7 @@ const Game = {
   render(){
     const s=this.s, nw=this.netWorth(), debt=this.debt(), L=this.levelObj();
     s.level=L.lvl;
-    document.getElementById('hMonth').textContent='Mes '+s.month;
+    document.getElementById('hMonth').textContent='Month '+s.month;
     if(s.age){ const ea=document.getElementById('hAge'); if(ea) ea.textContent=this.curAge()+' years old'; }
     document.getElementById('hCash').textContent=fmt(s.cash);
     document.getElementById('hDebt').textContent=fmt(debt)+'/'+fmt(s.debtCap);
@@ -701,31 +701,31 @@ const Game = {
 
   renderMarket(){
     const el=document.getElementById('v-market'); let h='';
-    h+='<h2 class="sec">Mercado · Zonas</h2>';
-    h+='<p class="hint">Cada zona tiene precio, yield de alquiler and revalorización distintos. Desbloquea zonas subiendo tu patrimonio neto. Elige una estrategia para invertir.</p>';
+    h+='<h2 class="sec">Market · Zones</h2>';
+    h+='<p class="hint">Each zone has different prices, rental yields and appreciation rates. Unlock zones by growing your net worth. Choose your investment strategy.</p>';
     ZONES.forEach((z,i)=>{
       const unlocked=this.zoneUnlocked(z);
       h+=`<div class="card${unlocked?'':' locked'}">
         <div class="zhero"><img src="${IMG[z.id]}" alt="${z.dev}" loading="lazy">
-          <div class="obra">🏗️ Obra nueva${z.developing?' · 🌱 En desarrollo':''}</div>
+          <div class="obra">🏗️ New Build${z.developing?' · 🌱 Development Zone':''}</div>
           <div class="devname">${z.dev}</div>
-          ${unlocked?'':`<div class="lock"><span>🔒 Desbloquea con ${fmt(z.unlock)} de patrimonio</span></div>`}
+          ${unlocked?'':`<div class="lock"><span>🔒 Unlock with ${fmt(z.unlock)} net worth</span></div>`}
         </div>
         <div class="zt"><div><div class="zname">${z.name}</div>
-        <div class="zsub">${fmtFull(z.ppm)}/m² de media · ${z.tag}</div></div>
-        ${unlocked?'':`<span class="pill r">🔒 ${fmt(z.unlock)} neto</span>`}</div>
+        <div class="zsub">${fmtFull(z.ppm)}/m² avg · ${z.tag}</div></div>
+        ${unlocked?'':`<span class="pill r">🔒 ${fmt(z.unlock)} net</span>`}</div>
         <div class="metrics">
-          <div><div class="mv">${fmtFull(z.ppm)}</div><div class="mk">€/m² medio</div></div>
-          <div><div class="mv">${(z.reval*100).toFixed(1)}%</div><div class="mk">Revaloriz./año</div></div>
-          <div><div class="mv">${z.developing?'30-80%':'+20%'}</div><div class="mk">Plusvalía obra</div></div>
+          <div><div class="mv">${fmtFull(z.ppm)}</div><div class="mk">€/m² avg</div></div>
+          <div><div class="mv">${(z.reval*100).toFixed(1)}%</div><div class="mk">Appreciation/yr</div></div>
+          <div><div class="mv">${z.developing?'30-80%':'+20%'}</div><div class="mk">New build upside</div></div>
         </div>`;
       if(unlocked){
         // galería: proyecto de obra nueva + viviendas individuales de la zona
-        const gal=[{src:IMG[z.id],cap:'Obra nueva'},
-          {src:RESALE[i%RESALE.length],cap:'Vivienda'},
-          {src:RESALE[(i+3)%RESALE.length],cap:'Vivienda'},
-          {src:RESALE[(i+5)%RESALE.length],cap:'Vivienda'}];
-        h+=`<div class="glabel">Viviendas and proyectos en ${z.name}</div>`;
+        const gal=[{src:IMG[z.id],cap:'New Build'},
+          {src:RESALE[i%RESALE.length],cap:'Property'},
+          {src:RESALE[(i+3)%RESALE.length],cap:'Property'},
+          {src:RESALE[(i+5)%RESALE.length],cap:'Property'}];
+        h+=`<div class="glabel">Properties & projects in ${z.name}</div>`;
         h+='<div class="gallery">'+gal.map(g=>`<img src="${g.src}" alt="${g.cap}" loading="lazy">`).join('')+'</div>';
       }
       if(unlocked){
@@ -749,7 +749,7 @@ const Game = {
       el.innerHTML='<div class="empty"><div class="big">🏠</div>Aún no tienes propiedades.<br>Ve al <b>Mercado</b> and realiza tu primera inversión.</div>';
       return;
     }
-    let h='<h2 class="sec">Mi Portfolio</h2>';
+    let h='<h2 class="sec">My Portfolio</h2>';
     // summary
     let rent=0,mort=0,val=0;
     s.props.forEach(p=>{ if(p.status==='rented'){rent+=p.netRent;} mort+=p.mortgage||0; val+=(p.status==='construction'?p.paid:p.value);});
@@ -825,7 +825,7 @@ const Game = {
 
   renderLog(){
     const el=document.getElementById('v-log');
-    let h='<h2 class="sec">Registro de eventos</h2>';
+    let h='<h2 class="sec">Activity Log</h2>';
     if(!this.s.log.length){h+='<p class="hint">Aquí aparecerán los eventos del mercado, tus operaciones and las noticias.</p>';}
     this.s.log.slice(0,60).forEach(l=>{
       h+=`<div class="logitem ${l.type}">
@@ -853,10 +853,10 @@ const Game = {
     const debt=this.debt();
     if(s.cash<0) m='<b>Carlos:</b> ¡Liquidez negativa! Vende algo o el banco te ejecutará.';
     else if(debt>s.debtCap*0.9) m='<b>Carlos:</b> Cuidado, tu DTI está al límite. Reduce deuda antes de comprar más.';
-    else if(!s.props.length) m='<b>Carlos:</b> Empieza con un Buy-to-Let en Fuengirola: alto yield turístico.';
+    else if(!s.props.length) m='<b>Carlos:</b> Start with a Buy-to-Let in Fuengirola: high tourist yield.';
     else if(this.productiveRentals()>=3 && s.level<3) m='<b>Carlos:</b> Con 3 alquileres el banco mejora tu financiación en la revisión trimestral.';
     else if(s.level>=3) m='<b>Carlos:</b> You can now access off-market deals from Santiago. Watch the banner.';
-    else m='<b>Carlos:</b> Diversifica entre zonas and estrategias para reducir riesgo.';
+    else m='<b>Carlos:</b> Diversify across zones and strategies to reduce risk.';
     el.innerHTML=m;
   },
 
@@ -954,7 +954,7 @@ const Game = {
       }).join('');
       cards=`<div class="listings">${cards}</div>`;
     }
-    this.sheet(`<h3>${z.name}</h3><div class="sh">${st.name} · ${avail.length} vivienda${avail.length===1?'':'s'} en el mercado</div>
+    this.sheet(`<h3>${z.name}</h3><div class="sh">${st.name} · ${avail.length} ${avail.length===1?'listing':'listings'} available</div>
       ${cards}
       <button class="btn ghost" onclick="Game.closeSheet()">Close</button>`);
   },
@@ -1206,9 +1206,9 @@ const Game = {
     const ltLo=p.value*0.04/12*mult, ltHi=p.value*0.06/12*mult;
     const canFurnish = !needFurnish || this.s.cash>=20000;
     this.sheet(`
-      <h3>Alquilar en ${z.name}</h3>
-      <div class="sh">${this.newBuild(p)?'Obra nueva · alquiler premium (x2)':'Vivienda · '+STRAT[p.strat].name}</div>
-      ${needFurnish?`<div class="warn">🛋️ Obra nueva sin amueblar. Se descontarán <b>€20.000</b> al ponerla en alquiler.${canFurnish?'':' <b>Liquidez insuficiente.</b>'}</div>`:''}
+      <h3>Rent in ${z.name}</h3>
+      <div class="sh">${this.newBuild(p)?'New Build · premium rental (x2)':'Property · '+STRAT[p.strat].name}</div>
+      ${needFurnish?`<div class="warn">🛋️ New build unfurnished. <b>€20,000</b> will be deducted when you start renting.${canFurnish?'':' <b>Liquidez insuficiente.</b>'}</div>`:''}
       <div class="rentopts">
         <button class="rentopt${p.airbnbAllowed?'':' dis'}" ${p.airbnbAllowed&&canFurnish?`onclick="Game.rentApply(${id},'airbnb')"`:'disabled'}>
           <div class="ro-h">🏖️ Airbnb / turístico</div>
@@ -1384,10 +1384,10 @@ const Game = {
     const s=this.s, i=s.props.findIndex(x=>x.id===id); const p=s.props[i];
     const commission=p.value*0.05, net=p.value-commission-p.mortgage; s.cash+=net;
     this.addLog('pos','Sale',`You sold your property in ${ZONES.find(z=>z.id===p.zone).name} for ${fmtFull(p.value)}. After 5% agent fee (${fmtFull(commission)}) and mortgage payoff, you receive ${fmtFull(net)}.`, p.img||IMG[p.zone]);
-    s.props.splice(i,1); this.closeSheet(); this.toast('Vendida 💰'); this.render();
+    s.props.splice(i,1); this.closeSheet(); this.toast('Sold 💰'); this.render();
   },
 
-  rejectBroker(){ this.s.brokerDeal=null; this.renderBroker(); this.toast('Deal rechazado'); },
+  rejectBroker(){ this.s.brokerDeal=null; this.renderBroker(); this.toast('Deal rejected'); },
 
   // ---------- LIFE EVENTS ----------
   showLifeBanner(icon, title, msg, type){
