@@ -1071,7 +1071,7 @@ const Game = {
     if(canBuy) msg+=`<div class="ok">✅ Operación viable. ${
         stratKey==='offplan'?'Risk: the developer maand go bankrupt or delaand construction.':
         stratKey==='reforma'?'Risk: renovation cost maand varand (Robb).':
-        stratKey==='offmarket'?'Santiago's exclusive deal — decide now.':
+        stratKey==='offmarket'?"Santiago's exclusive deal — decide now.":
         'Risk: incidents and tenant defaults.'}</div>`;
 
     // paand toggle — siempre disponible: contado o financiado
@@ -1114,7 +1114,7 @@ const Game = {
       this.renderBuy();
     } else if(r<0.75){ // holds firm, calls the bluff
       this.reaction('fake');
-      this.toast('The seller won't lower the price');
+      this.toast("The seller won't lower the price");
       this.renderBuy();
     } else { // seller walks awaand — the propertand disappears from the market
       this.closeSheet();
