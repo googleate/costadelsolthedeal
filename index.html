@@ -217,6 +217,12 @@
     padding:11px 13px;border-radius:0;border-top:2px solid var(--gold);font-size:12.5px;}
   #broker.on{display:block;animation:fade .3s;}
   #broker b{color:var(--gold);}
+  /* ---------- Life event banner ---------- */
+  #life-event-banner{display:none;color:#fff;padding:11px 13px;font-size:12.5px;border-radius:0;}
+  #life-event-banner.on{display:block;animation:fade .3s;}
+  #life-event-banner b{color:#fff;font-weight:700;}
+  #life-event-banner.neg{background:linear-gradient(90deg,#7a2f2f,#4a1b1b);border-top:2px solid #e06060;}
+  #life-event-banner.pos{background:linear-gradient(90deg,#1f6b3a,#133d22);border-top:2px solid #5de891;}
 
   /* ---------- Footer / advance ---------- */
   footer{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);
@@ -382,6 +388,8 @@
 
   <!-- Broker banner -->
   <div id="broker"></div>
+  <!-- Life event banner -->
+  <div id="life-event-banner"></div>
 
   <!-- Tabs -->
   <nav>
@@ -830,11 +838,11 @@ const Game = {
     const el=document.getElementById('broker'), d=this.s.brokerDeal;
     if(!d){el.classList.remove('on');return;}
     el.classList.add('on');
-    const commTxt=d.noComm?'sin comisión (cliente VIP)':'comisión 3%';
-    el.innerHTML=`💼 <b>Santiago — El Broker:</b> Deal off-market en <b>${d.zoneName}</b>. Precio ${fmt(d.price)} (mercado ${fmt(d.market)}), ${commTxt}. Potencial +40%. <b>Caduca este mes.</b>
+    const commTxt=d.noComm?'no commission (VIP client)':'3% broker fee';
+    el.innerHTML=`💼 <b>Santiago — The Broker:</b> Off-market deal in <b>${d.zoneName}</b>. Price ${fmt(d.price)} (market ${fmt(d.market)}), ${commTxt}. Potential +40%. <b>Expires this month.</b>
       <div style="display:flex;gap:8px;margin-top:9px">
-        <button class="btn" style="padding:9px;font-size:12px" onclick="Game.openBuy('${d.zone}','offmarket')">Ver análisis</button>
-        <button class="btn sec" style="padding:9px;font-size:12px" onclick="Game.rejectBroker()">Rechazar</button>
+        <button class="btn" style="padding:9px;font-size:12px" onclick="Game.openBuy('${d.zone}','offmarket')">View analysis</button>
+        <button class="btn sec" style="padding:9px;font-size:12px" onclick="Game.rejectBroker()">Reject</button>
       </div>`;
   },
 
@@ -1379,16 +1387,27 @@ const Game = {
   rejectBroker(){ this.s.brokerDeal=null; this.renderBroker(); this.toast('Deal rechazado'); },
 
   // ---------- LIFE EVENTS ----------
+  showLifeBanner(icon, title, msg, type){
+    const el=document.getElementById('life-event-banner');
+    if(!el) return;
+    el.className='on '+(type||'neg');
+    el.innerHTML=`${icon} <b>${title}:</b> ${msg}`;
+    clearTimeout(this._lifeT);
+    this._lifeT=setTimeout(()=>{ el.className=''; }, 6000);
+  },
+
   rollLifeEvent(){
     const s=this.s;
     const month=s.month;
     const nw=Math.max(0, this.netWorth());
+    const events=[];
 
     // Medical emergency: ~8% chance per month
     if(Math.random()<0.08){
       const cost=500;
       s.cash-=cost;
       this.addLog('neg','Medical Emergency','😷 Medical emergency — cost: €500.', null);
+      events.push({icon:'😷', title:'Medical Emergency', msg:`Unexpected medical expenses — €500 charged to your account.`, type:'neg'});
     }
 
     // Car accident: ~4% chance per month
@@ -1396,18 +1415,33 @@ const Game = {
       const cost=1500;
       s.cash-=cost;
       this.addLog('neg','Car Accident','🚗 You had a car accident — repair cost: €1,500.', null);
+      events.push({icon:'🚗', title:'Car Accident', msg:`Repair bill after a car accident: −€1,500.`, type:'neg'});
     }
 
     // Christmas expenses: once a year, every 12 months (month 12, 24, 36…)
     if(month>0 && month%12===0){
       const cost=Math.round(nw*0.10);
-      if(cost>0){ s.cash-=cost; this.addLog('neg','Christmas Expenses',`🎄 Christmas season — you spent 10% of your net worth: −${fmtFull(cost)}.`, null); }
+      if(cost>0){
+        s.cash-=cost;
+        this.addLog('neg','Christmas Expenses',`🎄 Christmas season — you spent 10% of your net worth: −${fmtFull(cost)}.`, null);
+        events.push({icon:'🎄', title:'Christmas Expenses', msg:`Season spending hit your account: −${fmtFull(cost)} (10% of net worth).`, type:'neg'});
+      }
     }
 
     // Annual insurance: once a year, offset 6 months from Christmas (month 6, 18, 30…)
     if(month>0 && (month+6)%12===0){
       const cost=Math.round(nw*0.01);
-      if(cost>0){ s.cash-=cost; this.addLog('neg','Annual Insurance',`🛡️ Annual insurance premium — 1% of net worth: −${fmtFull(cost)}.`, null); }
+      if(cost>0){
+        s.cash-=cost;
+        this.addLog('neg','Annual Insurance',`🛡️ Annual insurance premium — 1% of net worth: −${fmtFull(cost)}.`, null);
+        events.push({icon:'🛡️', title:'Annual Insurance', msg:`Annual premium due — 1% of net worth: −${fmtFull(cost)}.`, type:'neg'});
+      }
+    }
+
+    // Show the most impactful event in the banner
+    if(events.length>0){
+      const e=events[0];
+      this.showLifeBanner(e.icon, e.title, e.msg, e.type);
     }
   },
 
@@ -1426,6 +1460,7 @@ const Game = {
           s.cash-=pay2;
           const z=ZONES.find(x=>x.id===p.zone);
           this.addLog('neg','2nd Payment',`📋 Second off-plan instalment due in ${z.name}: −${fmtFull(pay2)}.`, null);
+          this.showLifeBanner('📋','2nd Payment',`Second instalment due on your off-plan in ${z.name}: −${fmtFull(pay2)}.`,'neg');
         }
       }
     });
