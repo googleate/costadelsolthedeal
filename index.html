@@ -45,13 +45,13 @@
   /* ORDENADOR: marco tipo teléfono centrado que cabe en la ventana */
   @media (min-width:769px){
     body{background:#0d1526!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:100vh!important;padding:16px!important;}
-    #app{max-width:480px!important;width:100%!important;height:min(880px,96vh)!important;border-radius:26px!important;box-shadow:0 20px 60px rgba(0,0,0,.7)!important;}
+    #app{max-width:960px!important;width:100%!important;height:min(920px,96vh)!important;border-radius:26px!important;box-shadow:0 20px 60px rgba(0,0,0,.7)!important;}
   }
   @media (max-width:768px){
     #app{max-width:100%!important;border-radius:0!important;box-shadow:none!important;}
   }
   html.is-desktop body{padding:16px;}
-  html.is-desktop #app{max-width:480px;width:100%;height:min(880px,96vh);border-radius:26px;
+  html.is-desktop #app{max-width:960px;width:100%;height:min(920px,96vh);border-radius:26px;
     box-shadow:0 24px 70px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.07);}
   main{flex:1 1 auto;min-height:0;}
 
@@ -318,7 +318,7 @@
   }
   @media (min-width:769px) {
     bodand { display: flex; justify-content: center; align-items: center; background: #1a1a2e; padding: 16px; }
-    #game-container, #app { max-width: 480px; width: 100%; }
+    #game-container, #app { max-width: 960px; width: 100%; }
   }
 
   /* Portfolio filters */
@@ -566,7 +566,7 @@ const SIZE_BY_BEDS={1:[45,70],2:[70,105],3:[100,150],4:[150,320]};
 const STRAT = {
   buylet:  {name:'Buy-to-Let',  short:'Rental', desc:'Buy-to-let rental (7-12% annual yield)', minLvl:1},
   offplan: {name:'Off-Plan',    short:'Off-Plan', desc:'Señal 15%, entrega 18-36m, +20% garantizado al vender', minLvl:1},
-  reforma: {name:'Resale+Reforma', short:'Renovation', desc:'Compra -25% + reforma, revende a mercado', minLvl:1},
+  reforma: {name:'Resale+Reforma', short:'Renovation', desc:'Buy -25% below market + renovate, resell at market price', minLvl:1},
   offmarket:{name:'Off-Market',short:'Off-Market',desc:'Deal exclusivo del broker (+40% potencial)', minLvl:3},
 };
 const LEVELS = [
@@ -760,13 +760,13 @@ const Game = {
           <div class="kv"><span>Señal pagada</span><span>${fmtFull(p.paid)}</span></div>
           <div class="kv"><span>Valor a la entrega</span><span class="r">${fmtFull(p.value)} (+${Math.round((p.uplift||0.20)*100)}%)</span></div>`;
       } else if(p.status==='reforma'){
-        statusPill='<span class="pill a">🔨 En reforma</span>';
+        statusPill='<span class="pill a">🔨 Under Renovation</span>';
         const pc=Math.round((1-(p.reformIn/p.reformTotal))*100);
         body=`<div class="kv"><span>Reforma lista en</span><span>${p.reformIn} meses</span></div>
           <div class="prog"><div style="width:${pc}%"></div></div>
           <div class="kv"><span>Precio de compra</span><span>${fmtFull(p.buyPrice)}</span></div>
-          <div class="kv"><span>Invertido (compra+reforma aprox.)</span><span>${fmtFull(p.cost)}</span></div>
-          <div class="kv"><span>Valor estimado tras reforma</span><span class="r">${fmtFull(p.value)} (+${Math.round((p.reformProfit||0.20)*100)}%)</span></div>`;
+          <div class="kv"><span>Invested (purchase+renovation est.)</span><span>${fmtFull(p.cost)}</span></div>
+          <div class="kv"><span>Estimated value after renovation</span><span class="r">${fmtFull(p.value)} (+${Math.round((p.reformProfit||0.20)*100)}%)</span></div>`;
       } else {
         const rented=p.status==='rented';
         statusPill= rented?'<span class="pill g">✅ Alquilada</span>':(p.status==='defaulted'?'<span class="pill r">⚠️ Impago</span>':'<span class="pill b">Vacant</span>');
@@ -786,11 +786,11 @@ const Game = {
         }
         else if(p.status==='defaulted') body+=`<div class="kv"><span>Inquilino moroso</span><span class="rn">${p.moroMonths} meses sin renta</span></div>`;
         else if(p.mortgage>0) body+=`<div class="kv"><span>Mortgage payment</span><span class="rn">-${fmtFull(p.payment)}/mes</span></div>`;
-        if(!rented && p.status==='vacant' && this.newBuild(p) && !p.furnished) body+=`<div class="kv"><span>Amueblar (obra nueva)</span><span class="rn">€20.000</span></div>`;
+        if(!rented && p.status==='vacant' && this.newBuild(p) && !p.furnished) body+=`<div class="kv"><span>Furnish (new build)</span><span class="rn">€20.000</span></div>`;
       }
       const pImg=p.img||IMG[z.id];
       const size=p.beds?`${p.beds} dorm · ${p.m2} m²`:'';
-      const pSub=(p.strat==='reforma'?'Segunda mano':STRAT[p.strat].name)+(size?' · '+size:'');
+      const pSub=(p.strat==='reforma'?'Resale':STRAT[p.strat].name)+(size?' · '+size:'');
       h+=`<div class="prop"><div class="thead">
         <img class="thumb" src="${pImg}" alt="${z.name}">
         <div style="flex:1"><div class="top"><div>
@@ -907,7 +907,7 @@ const Game = {
     // retirar viviendas antiguas del mercado
     s.market=s.market.filter(l=> (s.month - l.born) < LISTING_LIFE);
     const unlocked=ZONES.filter(z=>this.zoneUnlocked(z));
-    const strats=['buylet','offplan','renovation'];
+    const strats=['buylet','offplan','reforma'];
     const target = initial? Math.min(MARKET_MAX, unlocked.length*3+3) : ri(2,3); // salida limitada por turno
     let added=0, guard=0;
     while(added<target && s.market.length<MARKET_MAX && guard++<80){
@@ -929,7 +929,7 @@ const Game = {
         const tag = stratKey==='offplan'?'🏗️ New Build':stratKey==='reforma'?'🔨 For Renovation':'🏠 Available';
         let sub;
         if(stratKey==='offplan') sub=`${l.beds} dorm · ${l.m2} m² · entrega ${l.deliverMonths}m · +${Math.round(l.uplift*100)}%${l.santiagoRec?' ⭐':''}`;
-        else if(stratKey==='reforma') sub=`${l.beds} dorm · ${l.m2} m² · reforma ~${fmt(l.reformCost)} · +${Math.round(l.reformProfit*100)}%`;
+        else if(stratKey==='reforma') sub=`${l.beds} bed · ${l.m2} m² · reno ~${fmt(l.reformCost)} · +${Math.round(l.reformProfit*100)}%`;
         else sub=`${l.beds} dorm · ${l.m2} m²`;
         const bnb = l.communityAllows?'<span class="li-bnb ok">🏖️ Airbnb</span>':'<span class="li-bnb no">🚫 Airbnb</span>';
         return `<button class="listing" onclick="Game.pickListing(${l.lid})">
@@ -1036,9 +1036,9 @@ const Game = {
       else { a+=`<div class="row"><span class="lbl">Entrada (30%)</span><span class="val">${fmtFull(B.down)}</span></div>`;
              a+=`<div class="row"><span class="lbl">Hipoteca (70%)</span><span class="val">${fmtFull(B.mortgage)}</span></div>`;
              a+=`<div class="row"><span class="lbl">Payment (${(this.rate()*100).toFixed(1)}%, 30yr)</span><span class="val r">${fmtFull(B.payment)}/mes</span></div>`; }
-      a+=`<div class="row"><span class="lbl">Coste reforma (aprox.)</span><span class="val r">~${fmtFull(B.reformCost)}</span></div>`;
+      a+=`<div class="row"><span class="lbl">Renovation cost (est.)</span><span class="val r">~${fmtFull(B.reformCost)}</span></div>`;
       const estVal=B.mv*(1+c.reformProfit), invested=B.price+B.reformCost, margin=estVal-invested;
-      a+=`<hr><div class="row"><span class="lbl">Valor estimado tras reforma</span><span class="val ${margin>=0?'g':'r'}">${fmtFull(estVal)}</span></div>`;
+      a+=`<hr><div class="row"><span class="lbl">Estimated value after renovation</span><span class="val ${margin>=0?'g':'r'}">${fmtFull(estVal)}</span></div>`;
       a+=`<div class="row"><span class="lbl">Margen estimado</span><span class="val ${margin>=0?'g':'r'}">${margin>=0?'+':'−'}${fmtFull(Math.abs(margin))}</span></div>`;
     } else {
       const financed = c.pay!=='cash';
@@ -1082,7 +1082,7 @@ const Game = {
       </div>`;
 
     let heroImg=c.img||IMG[z.id], heroTag='🏗️ New Build';
-    let heroLabel = stratKey==='reforma'?'Resale Property':stratKey==='buylet'?('Propertand in '+z.name):z.dev;
+    let heroLabel = stratKey==='reforma'?'Resale Property':stratKey==='buylet'?('Property in '+z.name):z.dev;
     if(stratKey==='reforma') heroTag='🔨 For Renovation';
     else if(stratKey==='offmarket') heroTag='💼 Off-Market · Santiago';
     else if(stratKey==='buylet') heroTag='🏠 For Sale';
@@ -1154,7 +1154,7 @@ const Game = {
       p.cost=Math.round(B.price+B.reformCost);
       p.value=Math.round(B.mv*(1+c.reformProfit)); // valor tras reforma según mercado; se ajusta al terminar
       p.img=c.img;
-      this.addLog('neu','Renovation',`Compraste una vivienda de segunda mano en ${z.name} por ${fmtFull(B.price)} (${c.pay==='cash'?'al contado':'financiada'}). Robb tardará ${p.reformIn} meses; coste aprox. ${fmtFull(B.reformCost)}.`, c.img);
+      this.addLog('neu','Renovation',`You bought a resale property in ${z.name} por ${fmtFull(B.price)} (${c.pay==='cash'?'cash':'financed'}). Robb will take ${p.reformIn} months; estimated cost ${fmtFull(B.reformCost)}.`, c.img);
     } else if(stratKey==='offmarket'){
       p.value=Math.round(c.market*rnd(1.15,1.40)); p.status='vacant';
       this.addLog('gold','Off-Market',`¡Cerraste un deal off-market con Santiago en ${z.name}! Value real ${fmtFull(p.value)}.`, IMG[z.id]);
@@ -1233,7 +1233,7 @@ const Game = {
     const UP=[
       {key:'license',   icon:'🏖️', name:'Obtener licencia turística', cost:15000, desc:'Permite el alquiler Airbnb (8-10% anual).', done:p.airbnbAllowed, doneTxt:'Ya dispone de licencia', blocked:!p.communityAllows, blockTxt:'La comunidad no lo permite'},
       {key:'furniture', icon:'🛋️', name:'Mejorar mobiliario',        cost:10000, desc:'+10% de ingresos por alquiler.', done:!!p.upgrades.furniture, doneTxt:'Mobiliario mejorado'},
-      {key:'miniReform',icon:'🔧', name:'Pequeña reforma baño and cocina', cost:25000, desc:'+8% de valor and +10% de alquiler.', done:!!p.upgrades.miniReform, doneTxt:'Reforma realizada'},
+      {key:'miniReform',icon:'🔧', name:'Minor bathroom & kitchen renovation', cost:25000, desc:'+8% property value & +10% rental income.', done:!!p.upgrades.miniReform, doneTxt:'Renovation done'},
     ];
     const rows=UP.map(u=>{
       const afford=s.cash>=u.cost;
