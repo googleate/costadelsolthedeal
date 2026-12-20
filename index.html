@@ -373,10 +373,10 @@
       <div class="stat"><div class="v" id="hFlow">€0</div><div class="k">Cash Flow</div></div>
     </div>
     <div class="lvlbar"><div class="lvlfill" id="lvlFill" style="width:20%"></div>
-      <div class="lvltxt"><span id="lvlTitle">Nv.1 · Primerizo</span><span id="lvlNext">→ €100K</span></div>
+      <div class="lvltxt"><span id="lvlTitle">Lvl.1 · Beginner</span><span id="lvlNext">→ €100K</span></div>
     </div>
     <div class="goalbar"><div class="goalfill" id="goalFill" style="width:0%"></div>
-      <div class="goaltxt"><span id="goalTitle">🎯 Objetivo</span><span id="goalProg"></span></div>
+      <div class="goaltxt"><span id="goalTitle">🎯 Goal</span><span id="goalProg"></span></div>
     </div>
   </header>
 
@@ -571,26 +571,26 @@ const STRAT = {
 };
 const LEVELS = [
   {lvl:1, min:0,       title:'Beginner',           adv:'—'},
-  {lvl:2, min:100000,  title:'Investor',            adv:'Acceso a nuevas zonas'},
-  {lvl:3, min:300000,  title:'Entrepreneur',         adv:'Hipotecas a mejor tipo'},
-  {lvl:4, min:600000,  title:'Gestor de Patrimonio',adv:'Acceso a off-market'},
-  {lvl:5, min:1000000, title:'Magnate',             adv:'Deals exclusivos promotores'},
+  {lvl:2, min:100000,  title:'Investor',            adv:'Access to new zones'},
+  {lvl:3, min:300000,  title:'Entrepreneur',         adv:'Better mortgage rates'},
+  {lvl:4, min:600000,  title:'Wealth Manager',adv:'Access to off-market deals'},
+  {lvl:5, min:1000000, title:'Magnate',             adv:'Exclusive developer deals'},
   {lvl:6, min:2000000, title:'Tycoon',              adv:'Modo libre + leaderboard'},
 ];
 const RATE_MONTHS = 360; // 30and (plazo por defecto)
 const DEATH_AGE = 85;    // fin de la partida por edad
 const OBJECTIVES = {
-  freedom:     {id:'freedom',     icon:'🌴', name:'Libertad financiera',  short:'€100K cash flow/mes', target:100000,     metric:g=>g.s.flow,     verb:'cash flow mensual'},
+  freedom:     {id:'freedom',     icon:'🌴', name:'Financial Freedom', short:'€100K cash flow/month', target:100000,     metric:g=>g.s.flow,     verb:'monthly cash flow'},
   prestige:    {id:'prestige',    icon:'🏛️', name:'Persona de prestigio', short:'€10M de patrimonio',  target:10000000,   metric:g=>g.netWorth(), verb:'patrimonio neto'},
   billionaire: {id:'billionaire', icon:'💰', name:'Billionaire',      short:'€100M cash',   target:100000000,  metric:g=>g.s.cash,     verb:'cash'},
 };
 // Perfiles de edad (aleatorio al empezar). term = plazo máx. de hipoteca (meses). start = edad inicial; se muere a los 85.
 const AGES = {
-  joven:  {id:'joven',  name:'Joven',        start:20, cash:70000,  salary:2500, term:480, img:AVATAR.joven,
+  joven:  {id:'joven',  name:'Young Adult',        start:20, cash:70000,  salary:2500, term:480, img:AVATAR.joven,
     perks:['You start at age 20 (until 85)','Salarand €2,500/month','Onland €70,000 savings','Mortgages up to 40 years → lower payment']},
   adulto: {id:'adulto', name:'Adult',       start:35, cash:150000, salary:5000, term:360, img:AVATAR.adulto,
     perks:['You start at age 35 (until 85)','Salarand €5,000/month','€150,000 savings','Mortgages up to 30 years']},
-  mayor:  {id:'mayor',  name:'Adulto mayor', start:50, cash:300000, salary:5000, term:180, img:AVATAR.mayor,
+  mayor:  {id:'mayor',  name:'Senior', start:50, cash:300000, salary:5000, term:180, img:AVATAR.mayor,
     perks:['You start at age 50 (until 85)','Retirement €5,000/month','€300,000 savings','Mortgages max 15 years → ~double payment']},
 };
 // Mercado con inventario limitado
@@ -638,7 +638,7 @@ const Game = {
     document.getElementById('hAvatar').src=A.img;
     const yrs=DEATH_AGE-A.start;
     this.addLog('gold','Inicio',`You are ${A.name.toLowerCase()} (${A.start} years old). You start with ${fmtFull(A.cash)} and ${fmtFull(A.salary)}/month. Mortgages up to ${Math.round(A.term/12)} years. You have ${yrs} years (${deathMonth} months) until age ${DEATH_AGE}.`);
-    this.addLog('gold','Objetivo',`${O.icon} Tu objetivo: <b>${O.name}</b> — ${O.short}.`);
+    this.addLog('gold','Goal',`${O.icon} Your goal: <b>${O.name}</b> — ${O.short}.`);
     this.replenishMarket(true);   // stock inicial
     this.render();
   },
@@ -671,7 +671,7 @@ const Game = {
     const base=L.min, cap=next?next.min:L.min*1.5;
     const pct=next? Math.min(100,((nw-base)/(cap-base))*100) : 100;
     document.getElementById('lvlFill').style.width=pct+'%';
-    document.getElementById('lvlTitle').textContent='Nv.'+L.lvl+' · '+L.title;
+    document.getElementById('lvlTitle').textContent='Lvl.'+L.lvl+' · '+L.title;
     document.getElementById('lvlNext').textContent=next?('→ '+fmt(next.min)):'MAX · Tycoon';
     // objective goal bar
     const O=OBJECTIVES[s.objective];
@@ -754,7 +754,7 @@ const Game = {
       if(p.status==='construction'){
         statusPill='<span class="pill a">🏗️ En obra</span>';
         const pc=Math.round((1-(p.deliverIn/p.deliverTotal))*100);
-        body=`<div class="kv"><span>Entrega en</span><span>${p.deliverIn} meses</span></div>
+        body=`<div class="kv"><span>Delivery in</span><span>${p.deliverIn} months</span></div>
           <div class="prog"><div style="width:${pc}%"></div></div>
           <div class="kv"><span>Precio de compra</span><span>${fmtFull(p.buyPrice)}</span></div>
           <div class="kv"><span>Señal pagada</span><span>${fmtFull(p.paid)}</span></div>
@@ -779,13 +779,13 @@ const Game = {
           const tipo = p.rentType==='airbnb'?'🏖️ Airbnb':'🏠 Larga temporada';
           const lease = p.rentType==='long'&&p.leaseEnd?` · vence mes ${p.leaseEnd}`:'';
           body+=`<div class="kv"><span>Mode</span><span>${tipo}${this.newBuild(p)?' · x2 new build':''}${lease}</span></div>`;
-          body+=`<div class="kv"><span>Gross rent</span><span class="r">+${fmtFull(p.grossRent)}/mes</span></div>`;
-          if(p.payment>0) body+=`<div class="kv"><span>Mortgage payment</span><span class="rn">−${fmtFull(p.payment)}/mes</span></div>`;
-          body+=`<div class="kv"><span>Net profit</span><span class="${p.netRent>=0?'r':'rn'}">${p.netRent>=0?'+':'−'}${fmtFull(Math.abs(p.netRent))}/mes</span></div>`;
+          body+=`<div class="kv"><span>Gross rent</span><span class="r">+${fmtFull(p.grossRent)}/mo</span></div>`;
+          if(p.payment>0) body+=`<div class="kv"><span>Mortgage payment</span><span class="rn">−${fmtFull(p.payment)}/mo</span></div>`;
+          body+=`<div class="kv"><span>Net profit</span><span class="${p.netRent>=0?'r':'rn'}">${p.netRent>=0?'+':'−'}${fmtFull(Math.abs(p.netRent))}/mo</span></div>`;
           if(p.rentType==='long' && p.pendingAirbnb) body+=`<div class="kv"><span>Al vencer</span><span class="r">🏖️ cambiará a Airbnb</span></div>`;
         }
         else if(p.status==='defaulted') body+=`<div class="kv"><span>Inquilino moroso</span><span class="rn">${p.moroMonths} meses sin renta</span></div>`;
-        else if(p.mortgage>0) body+=`<div class="kv"><span>Mortgage payment</span><span class="rn">-${fmtFull(p.payment)}/mes</span></div>`;
+        else if(p.mortgage>0) body+=`<div class="kv"><span>Mortgage payment</span><span class="rn">−${fmtFull(p.payment)}/mo</span></div>`;
         if(!rented && p.status==='vacant' && this.newBuild(p) && !p.furnished) body+=`<div class="kv"><span>Furnish (new build)</span><span class="rn">€20.000</span></div>`;
       }
       const pImg=p.img||IMG[z.id];
@@ -928,7 +928,7 @@ const Game = {
         const price=l.price;
         const tag = stratKey==='offplan'?'🏗️ New Build':stratKey==='reforma'?'🔨 For Renovation':'🏠 Available';
         let sub;
-        if(stratKey==='offplan') sub=`${l.beds} dorm · ${l.m2} m² · entrega ${l.deliverMonths}m · +${Math.round(l.uplift*100)}%${l.santiagoRec?' ⭐':''}`;
+        if(stratKey==='offplan') sub=`${l.beds} bed · ${l.m2} m² · delivery ${l.deliverMonths}m · +${Math.round(l.uplift*100)}%${l.santiagoRec?' ⭐':''}`;
         else if(stratKey==='reforma') sub=`${l.beds} bed · ${l.m2} m² · reno ~${fmt(l.reformCost)} · +${Math.round(l.reformProfit*100)}%`;
         else sub=`${l.beds} dorm · ${l.m2} m²`;
         const bnb = l.communityAllows?'<span class="li-bnb ok">🏖️ Airbnb</span>':'<span class="li-bnb no">🚫 Airbnb</span>';
@@ -1030,9 +1030,9 @@ const Game = {
     if(c.overpriced) ficha+=`<div class="warn" style="margin-bottom:12px">⚠️ Price per m² well above the ${z.name} average: check the profitabilitand before buying.</div>`;
 
     let a=`<div class="analysis">`;
-    a+=`<div class="row"><span class="lbl">Precio${B.d?` (−${Math.round(B.d*100)}% negociado)`:''}</span><span class="val${B.d?' g':''}">${fmtFull(B.price)}</span></div>`;
+    a+=`<div class="row"><span class="lbl">Price${B.d?` (−${Math.round(B.d*100)}% negociado)`:''}</span><span class="val${B.d?' g':''}">${fmtFull(B.price)}</span></div>`;
     if(stratKey==='offplan'){
-      if(c.pay==='cash'){ a+=`<div class="row"><span class="lbl">Pago al contado (100%)</span><span class="val">${fmtFull(B.down)}</span></div>`; }
+      if(c.pay==='cash'){ a+=`<div class="row"><span class="lbl">Full cash payment (100%)</span><span class="val">${fmtFull(B.down)}</span></div>`; }
       else {
         const pct = c._splitPayment ? '20%' : '30%';
         a+=`<div class="row"><span class="lbl">Down payment (${pct})</span><span class="val">${fmtFull(B.down)}</span></div>`;
@@ -1041,44 +1041,44 @@ const Game = {
         }
         a+=`<div class="row"><span class="lbl">Balance at delivery</span><span class="val">financed via mortgage</span></div>`;
       }
-      a+=`<div class="row"><span class="lbl">Entrega en</span><span class="val">${c.deliverMonths} meses</span></div>`;
+      a+=`<div class="row"><span class="lbl">Delivery in</span><span class="val">${c.deliverMonths} meses</span></div>`;
       const upl=c.uplift, dev=z.developing||c.santiagoRec, delVal=B.mv*(1+upl), gain=delVal-B.price;
-      a+=`<hr><div class="row"><span class="lbl">Valor a la entrega</span><span class="val ${gain>=0?'g':'r'}">${fmtFull(delVal)}</span></div>`;
-      a+=`<div class="row"><span class="lbl">Plusvalía sobre lo pagado</span><span class="val ${gain>=0?'g':'r'}">${gain>=0?'+':'−'}${fmtFull(Math.abs(gain))}</span></div>`;
+      a+=`<hr><div class="row"><span class="lbl">Value at delivery</span><span class="val ${gain>=0?'g':'r'}">${fmtFull(delVal)}</span></div>`;
+      a+=`<div class="row"><span class="lbl">Gain on paid amount</span><span class="val ${gain>=0?'g':'r'}">${gain>=0?'+':'−'}${fmtFull(Math.abs(gain))}</span></div>`;
       a+=`<div class="row"><span class="lbl">Rental (after furnishing +€20K)</span><span class="val">double vs resale</span></div>`;
     } else if(stratKey==='reforma'){
-      if(c.pay==='cash'){ a+=`<div class="row"><span class="lbl">Pago al contado</span><span class="val">${fmtFull(B.price)}</span></div>`; }
-      else { a+=`<div class="row"><span class="lbl">Entrada (30%)</span><span class="val">${fmtFull(B.down)}</span></div>`;
-             a+=`<div class="row"><span class="lbl">Hipoteca (70%)</span><span class="val">${fmtFull(B.mortgage)}</span></div>`;
-             a+=`<div class="row"><span class="lbl">Payment (${(this.rate()*100).toFixed(1)}%, 30yr)</span><span class="val r">${fmtFull(B.payment)}/mes</span></div>`; }
+      if(c.pay==='cash'){ a+=`<div class="row"><span class="lbl">Full cash payment</span><span class="val">${fmtFull(B.price)}</span></div>`; }
+      else { a+=`<div class="row"><span class="lbl">Down payment (30%)</span><span class="val">${fmtFull(B.down)}</span></div>`;
+             a+=`<div class="row"><span class="lbl">Mortgage (70%)</span><span class="val">${fmtFull(B.mortgage)}</span></div>`;
+             a+=`<div class="row"><span class="lbl">Payment (${(this.rate()*100).toFixed(1)}%, 30yr)</span><span class="val r">${fmtFull(B.payment)}/mo</span></div>`; }
       a+=`<div class="row"><span class="lbl">Renovation cost (est.)</span><span class="val r">~${fmtFull(B.reformCost)}</span></div>`;
       const estVal=B.mv*(1+c.reformProfit), invested=B.price+B.reformCost, margin=estVal-invested;
       a+=`<hr><div class="row"><span class="lbl">Estimated value after renovation</span><span class="val ${margin>=0?'g':'r'}">${fmtFull(estVal)}</span></div>`;
-      a+=`<div class="row"><span class="lbl">Margen estimado</span><span class="val ${margin>=0?'g':'r'}">${margin>=0?'+':'−'}${fmtFull(Math.abs(margin))}</span></div>`;
+      a+=`<div class="row"><span class="lbl">Estimated margin</span><span class="val ${margin>=0?'g':'r'}">${margin>=0?'+':'−'}${fmtFull(Math.abs(margin))}</span></div>`;
     } else {
       const financed = c.pay!=='cash';
       if(!financed){
-        a+=`<div class="row"><span class="lbl">Pago al contado</span><span class="val">${fmtFull(B.price)}</span></div>`;
+        a+=`<div class="row"><span class="lbl">Full cash payment</span><span class="val">${fmtFull(B.price)}</span></div>`;
       } else {
-        a+=`<div class="row"><span class="lbl">Entrada (30%)</span><span class="val">${fmtFull(B.down)}</span></div>`;
-        a+=`<div class="row"><span class="lbl">Hipoteca (70%)</span><span class="val">${fmtFull(B.mortgage)}</span></div>`;
-        a+=`<div class="row"><span class="lbl">Payment (${(this.rate()*100).toFixed(1)}%, 30yr)</span><span class="val r">${fmtFull(B.payment)}/mes</span></div>`;
+        a+=`<div class="row"><span class="lbl">Down payment (30%)</span><span class="val">${fmtFull(B.down)}</span></div>`;
+        a+=`<div class="row"><span class="lbl">Mortgage (70%)</span><span class="val">${fmtFull(B.mortgage)}</span></div>`;
+        a+=`<div class="row"><span class="lbl">Payment (${(this.rate()*100).toFixed(1)}%, 30yr)</span><span class="val r">${fmtFull(B.payment)}/mo</span></div>`;
       }
       // Flujo mensual: cuota (negativo) + alquiler → beneficio
       const gLong=B.price*0.05/12, gBnb=B.price*0.09/12;
       const benLong=gLong - B.payment;                 // larga temporada: sin gestión mensual
       const benBnb =gBnb*0.85 - B.payment;             // turístico: gestión 15%
-      a+=`<hr><div class="row"><span class="lbl" style="font-weight:700;color:#1b2a4a">Flujo mensual estimado</span><span class="val"></span></div>`;
-      if(financed) a+=`<div class="row"><span class="lbl">Mortgage payment</span><span class="val r">−${fmtFull(B.payment)}/mes</span></div>`;
-      a+=`<div class="row"><span class="lbl">+ Long-term rental (4-6%)</span><span class="val">+${fmtFull(gLong)}/mes</span></div>`;
-      a+=`<div class="row"><span class="lbl">= Beneficio larga temporada</span><span class="val ${benLong>=0?'g':'r'}">${benLong>=0?'+':'−'}${fmtFull(Math.abs(benLong))}/mes</span></div>`;
-      a+=`<div class="row"><span class="lbl">+ Tourist rental (8-10%)</span><span class="val">+${fmtFull(gBnb)}/mes</span></div>`;
-      a+=`<div class="row"><span class="lbl">= Beneficio turístico ${c.communityAllows?'':'(requiere licencia)'}</span><span class="val ${benBnb>=0?'g':'r'}">${benBnb>=0?'+':'−'}${fmtFull(Math.abs(benBnb))}/mes</span></div>`;
+      a+=`<hr><div class="row"><span class="lbl" style="font-weight:700;color:#1b2a4a">Estimated monthly cash flow</span><span class="val"></span></div>`;
+      if(financed) a+=`<div class="row"><span class="lbl">Mortgage payment</span><span class="val r">−${fmtFull(B.payment)}/mo</span></div>`;
+      a+=`<div class="row"><span class="lbl">+ Long-term rental (4-6%)</span><span class="val">+${fmtFull(gLong)}/mo</span></div>`;
+      a+=`<div class="row"><span class="lbl">= Long-term rental profit</span><span class="val ${benLong>=0?'g':'r'}">${benLong>=0?'+':'−'}${fmtFull(Math.abs(benLong))}/mo</span></div>`;
+      a+=`<div class="row"><span class="lbl">+ Tourist rental (8-10%)</span><span class="val">+${fmtFull(gBnb)}/mo</span></div>`;
+      a+=`<div class="row"><span class="lbl">= Tourist rental profit ${c.communityAllows?'':'(licence required)'}</span><span class="val ${benBnb>=0?'g':'r'}">${benBnb>=0?'+':'−'}${fmtFull(Math.abs(benBnb))}/mo</span></div>`;
       if(financed) a+=`<div class="row"><span class="lbl" style="font-size:10.5px">La hipoteca baja cada mes con la amortización</span><span class="val"></span></div>`;
     }
-    if(stratKey==='offmarket' && !c.noComm) a+=`<div class="row"><span class="lbl">Comisión broker (3%)</span><span class="val r">${fmtFull(B.upfront - B.down - (B.reformCost*0.5||0))}</span></div>`;
-    a+=`<hr><div class="row"><span class="lbl">Comunidad de vecinos</span><span class="val ${c.communityAllows?'g':'r'}">${c.communityAllows?'✅ Allows Airbnb':'🚫 No Airbnb allowed'}</span></div>`;
-    a+=`<div class="row"><span class="lbl">Desembolso ahora</span><span class="val">${fmtFull(B.upfront)}</span></div></div>`;
+    if(stratKey==='offmarket' && !c.noComm) a+=`<div class="row"><span class="lbl">Broker fee (3%)</span><span class="val r">${fmtFull(B.upfront - B.down - (B.reformCost*0.5||0))}</span></div>`;
+    a+=`<hr><div class="row"><span class="lbl">Community rules</span><span class="val ${c.communityAllows?'g':'r'}">${c.communityAllows?'✅ Allows Airbnb':'🚫 No Airbnb allowed'}</span></div>`;
+    a+=`<div class="row"><span class="lbl">Total outlay now</span><span class="val">${fmtFull(B.upfront)}</span></div></div>`;
 
     let msg='';
     if(!cashOK) msg+=`<div class="warn">⚠️ Insufficient cash. You need ${fmtFull(B.upfront)} and have ${fmtFull(s.cash)}.${c.pay==='cash'?' Trand financing.':''}</div>`;
@@ -1298,7 +1298,7 @@ const Game = {
     const z=ZONES.find(x=>x.id===p.zone);
     if(maxPay<1000){
       this.sheet(`<h3>Pay down mortgage · ${z.name}</h3>
-        <div class="warn">No tienes liquidez suficiente para amortizar ahora (necesitas al menos €1.000).</div>
+        <div class="warn">Not enough cash to pay down the mortgage (minimum €1,000).</div>
         <button class="btn ghost" onclick="Game.closeSheet()">Close</button>`);
       return;
     }
@@ -1310,8 +1310,8 @@ const Game = {
       <div class="sh">Reduce el capital pendiente and baja la cuota mensual.</div>
       <div class="analysis">
         <div class="row"><span class="lbl">Pending mortgage</span><span class="val">${fmtFull(p.mortgage)}</span></div>
-        <div class="row"><span class="lbl">Cuota actual</span><span class="val r">${fmtFull(p.payment)}/mes</span></div>
-        <div class="row"><span class="lbl">Tu liquidez</span><span class="val">${fmtFull(s.cash)}</span></div>
+        <div class="row"><span class="lbl">Current payment</span><span class="val r">${fmtFull(p.payment)}/mo</span></div>
+        <div class="row"><span class="lbl">Your cash</span><span class="val">${fmtFull(s.cash)}</span></div>
       </div>
       <div style="display:flex;gap:6px;margin-bottom:8px">${presets}</div>
       <input type="range" id="amortRange" min="1000" max="${maxPay}" step="1000" value="${def}" oninput="Game.amortPreview()" style="width:100%">
@@ -1332,7 +1332,7 @@ const Game = {
     el.innerHTML=`<div class="analysis" style="margin:0">
       <div class="row"><span class="lbl">Pago ahora</span><span class="val">${fmtFull(amt)}</span></div>
       <div class="row"><span class="lbl">Nueva hipoteca</span><span class="val">${fmtFull(newBal)}</span></div>
-      <div class="row"><span class="lbl">Nueva cuota</span><span class="val g">${fmtFull(newPay)}/mes${newBal<=0?' · ¡Liquidada!':` (−${fmtFull(p.payment-newPay)})`}</span></div>
+      <div class="row"><span class="lbl">New payment</span><span class="val g">${fmtFull(newPay)}/mo${newBal<=0?' · Paid off!':` (−${fmtFull(p.payment-newPay)})`}</span></div>
     </div>`;
   },
   doAmortize(){
@@ -1571,7 +1571,7 @@ const Game = {
       const z=ZONES.find(x=>x.id===p.zone), net=Math.round(p.value*0.95-p.mortgage);
       return `<div class="uprow">
         <img class="thumb" style="width:52px;height:52px" src="${p.img||IMG[p.zone]}">
-        <div class="up-b"><div class="up-n">${z.name}</div><div class="up-d">${STRAT[p.strat].name}${p.payment>0?` · cuota −${fmtFull(p.payment)}/mes`:''}</div></div>
+        <div class="up-b"><div class="up-n">${z.name}</div><div class="up-d">${STRAT[p.strat].name}${p.payment>0?` · payment −${fmtFull(p.payment)}/mo`:''}</div></div>
         <button class="btn" style="padding:9px 12px;width:auto;flex-shrink:0" onclick="Game.sellForMargin(${p.id})">Sell ${fmt(net)}</button>
       </div>`;
     }).join('');
@@ -1638,7 +1638,7 @@ const Game = {
     const target=250000+fromCF+fromRentals;
     if(target>s.debtCap){
       const inc=target-s.debtCap; s.debtCap=target;
-      this.addLog('pos','Bank',`Quarterland review: your cash flow (${fmtFull(propCF)}/mes) and ${this.productiveRentals()} rentals increase your debt capacitand band +${fmt(inc)} (now ${fmt(s.debtCap)}).`);
+      this.addLog('pos','Bank',`Quarterland review: your cash flow (${fmtFull(propCF)}/mo) and ${this.productiveRentals()} rentals increase your debt capacitand band +${fmt(inc)} (now ${fmt(s.debtCap)}).`);
     } else {
       this.addLog('neu','Bank',`Quarterland review: improve your cash flow and maintain 3+ rentals to increase your mortgage capacitand (current: ${fmt(s.debtCap)}).`);
     }
@@ -1715,7 +1715,7 @@ const Game = {
     const s=this.s; s.gameOver=true;
     const el=document.getElementById('end');
     const O=OBJECTIVES[s.objective]||OBJECTIVES.prestige;
-    const finVal = s.objective==='freedom'? fmtFull(Math.max(0,s.flow))+'/mes'
+    const finVal = s.objective==='freedom'? fmtFull(Math.max(0,s.flow))+'/mo'
                  : s.objective==='billionaire'? fmtFull(s.cash)
                  : fmtFull(this.netWorth());
     if(win===true){
@@ -1723,7 +1723,7 @@ const Game = {
       <div class="em">🏆</div>
       <h1 class="win">Objective Achieved!</h1>
       <p>${O.icon} <b>${O.name}</b> — lograste ${O.short} a los ${this.curAge()} years (mes ${s.month}). Modo libre desbloqueado.</p>
-      <div class="fin"><div class="fv">${finVal}</div><div class="fk">${O.verb} · ${s.props.length} propiedades</div></div>
+      <div class="fin"><div class="fv">${finVal}</div><div class="fk">${O.verb} · ${s.props.length} properties</div></div>
       <button class="btn" onclick="Game.resume()">Continue in Free Mode</button>
       <button class="btn sec" style="margin-top:9px" onclick="Game.home()">New Game</button>`;
     } else if(win==='death'){
