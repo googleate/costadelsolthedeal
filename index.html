@@ -797,7 +797,7 @@ const Game = {
           <div class="pn">${z.name}</div><div class="ps">${pSub}</div></div>
           ${statusPill}</div></div></div>${body}`;
       // actions
-      if(p.status==='vacant') h+=`<button class="btn ghost" style="margin-top:9px;padding:9px" onclick="Game.openRentChoice(${p.id})">Alquilar (Airbnb o larga temporada)</button>`;
+      if(p.status==='vacant') h+=`<button class="btn ghost" style="margin-top:9px;padding:9px" onclick="Game.openRentChoice(${p.id})">Rent out (Airbnb or long-term)</button>`;
       if(p.status==='rented' && p.rentType==='long' && p.airbnbAllowed)
         h+=`<button class="btn ghost" style="margin-top:9px;padding:9px" onclick="Game.scheduleAirbnb(${p.id})">${p.pendingAirbnb?'✓ Cambiará a Airbnb al vencer · cancelar':'🏖️ Cambiar a Airbnb al finalizar el contrato'}</button>`;
       if(p.status!=='construction' && p.status!=='reforma' && p.mortgage>0)
@@ -1147,7 +1147,7 @@ const Game = {
       if(chance(0.15)) p.delayIn=ri(1,Math.max(1,c.deliverMonths-2));
       if(chance(0.03)) p.failIn =ri(1,Math.max(1,c.deliverMonths-1));
       const dev=z.developing||c.santiagoRec;
-      this.addLog('neu','Off-Plan',`You bought off-plan in ${z.name}${c.santiagoRec?' (recomendado por Santiago)':''}. Señal de ${fmtFull(B.down)}. Entrega en ${c.deliverMonths} meses · plusvalía estimada +${Math.round(c.uplift*100)}%${dev?' (zona en desarrollo)':''}.`, IMG[z.id]);
+      this.addLog('neu','Off-Plan',`You bought off-plan in ${z.name}${c.santiagoRec?' (recommended by Santiago)':''}. Down payment ${fmtFull(B.down)}. Delivery in ${c.deliverMonths} months · estimated upside +${Math.round(c.uplift*100)}%${dev?' (development zone)':''}.`, IMG[z.id]);
     } else if(stratKey==='reforma'){
       p.status='reforma'; p.reformIn=ri(2,5); p.reformTotal=p.reformIn;
       p.reformEst=B.reformCost; p.reformProfit=c.reformProfit; p.reformPending=B.reformCost*0.5;
@@ -1157,17 +1157,17 @@ const Game = {
       this.addLog('neu','Renovation',`You bought a resale property in ${z.name} por ${fmtFull(B.price)} (${c.pay==='cash'?'cash':'financed'}). Robb will take ${p.reformIn} months; estimated cost ${fmtFull(B.reformCost)}.`, c.img);
     } else if(stratKey==='offmarket'){
       p.value=Math.round(c.market*rnd(1.15,1.40)); p.status='vacant';
-      this.addLog('gold','Off-Market',`¡Cerraste un deal off-market con Santiago en ${z.name}! Value real ${fmtFull(p.value)}.`, IMG[z.id]);
+      this.addLog('gold','Off-Market',`You closed an off-market deal with Santiago in ${z.name}! Value real ${fmtFull(p.value)}.`, IMG[z.id]);
       s.brokerDeal=null; s.freeBrokerDeal=false;
     } else {
-      this.addLog('neu','Compra',`Compraste un Buy-to-Let en ${z.name} por ${fmtFull(B.price)} (${c.pay==='cash'?'al contado':'financed'}).`, IMG[z.id]);
+      this.addLog('neu','Compra',`You bought a Buy-to-Let in ${z.name} por ${fmtFull(B.price)} (${c.pay==='cash'?'cash':'financed'}).`, IMG[z.id]);
     }
     s.props.push(p);
     if(c.lid!=null) s.market=s.market.filter(l=>l.lid!==c.lid); // sale del mercado
     this.buyCtx=null;
     this.closeSheet();
     this.reaction('deal');
-    this.toast(p.status==='vacant'?'Comprada ✅ · alquílala desde Portfolio':'Propiedad adquirida ✅');
+    this.toast(p.status==='vacant'?'Purchased ✅ · rent it from Portfolio':'Property purchased ✅');
     this.render();
   },
 
@@ -1207,7 +1207,7 @@ const Game = {
     if(this.newBuild(p) && !p.furnished){
       if(s.cash<20000){ this.toast('Necesitas €20K para amueblar'); return; }
       s.cash-=20000; p.furnished=true;
-      this.addLog('neu','Amueblado',`Amueblaste tu obra nueva en ${z.name} por €20.000 para maximizar el alquiler.`, p.img||IMG[p.zone]);
+      this.addLog('neu','Amueblado',`You furnished your new build in ${z.name} for €20,000 to maximise rental income.`, p.img||IMG[p.zone]);
     }
     p.rentType=type;
     p.rentYield = type==='airbnb'? rnd(0.08,0.10) : rnd(0.04,0.06);
@@ -1262,7 +1262,7 @@ const Game = {
     if(key==='furniture'){ p.rentBonus=(p.rentBonus||0)+0.10; p.value=Math.round(p.value*1.02); msg='Mobiliario mejorado (+10% alquiler)'; }
     if(key==='miniReform'){ p.rentBonus=(p.rentBonus||0)+0.10; p.value=Math.round(p.value*1.08); msg='Reforma de baño and cocina (+8% valor, +10% alquiler)'; }
     if(p.status==='rented'){ const R=this.computeRent(p); p.grossRent=Math.round(R.gross); p.netRent=Math.round(R.net); }
-    this.addLog('pos','Mejora',`${msg} en ${z.name}. Coste ${fmtFull(COST[key])}.`, p.img||IMG[p.zone]);
+    this.addLog('pos','Upgrade',`${msg} in ${z.name}. Cost ${fmtFull(COST[key])}.`, p.img||IMG[p.zone]);
     this.toast('Mejora aplicada ✅');
     this.openUpgrades(id); this.render();
   },
@@ -1327,10 +1327,10 @@ const Game = {
     s.cash-=amt; p.mortgage=Math.round(p.mortgage-amt);
     const z=ZONES.find(x=>x.id===p.zone);
     if(p.mortgage<=0){ p.mortgage=0; p.payment=0; p.termLeft=0;
-      this.addLog('pos','Amortización',`Liquidaste por completo la hipoteca de ${z.name} con ${fmtFull(amt)}. El alquiler es ahora beneficio íntegro.`, p.img||IMG[p.zone]);
+      this.addLog('pos','Mortgage Payoff',`You fully paid off the mortgage at ${z.name} with ${fmtFull(amt)}. Rent is now pure profit.`, p.img||IMG[p.zone]);
     } else {
       p.payment=this.paymentFor(p.mortgage, p.mortgageRate||this.rate(), p.termLeft||RATE_MONTHS);
-      this.addLog('pos','Amortización',`Amortizaste ${fmtFull(amt)} de la hipoteca de ${z.name}. Nueva cuota: ${fmtFull(p.payment)}/mes.`, p.img||IMG[p.zone]);
+      this.addLog('pos','Amortization',`You paid down ${fmtFull(amt)} on the mortgage at ${z.name}. New payment: ${fmtFull(p.payment)}/mo.`, p.img||IMG[p.zone]);
     }
     if(p.status==='rented'){ const R=this.computeRent(p); p.grossRent=Math.round(R.gross); p.netRent=Math.round(R.net); }
     this.closeSheet(); this.toast('Deuda amortizada ✅'); this.render();
@@ -1357,7 +1357,7 @@ const Game = {
   confirmSell(id){
     const s=this.s, i=s.props.findIndex(x=>x.id===id); const p=s.props[i];
     const commission=p.value*0.05, net=p.value-commission-p.mortgage; s.cash+=net;
-    this.addLog('pos','Sale',`Vendiste tu propiedad en ${ZONES.find(z=>z.id===p.zone).name} por ${fmtFull(p.value)}. Tras 5% de comisión (${fmtFull(commission)}) and cancelar hipoteca, recibes ${fmtFull(net)}.`, p.img||IMG[p.zone]);
+    this.addLog('pos','Sale',`You sold your property in ${ZONES.find(z=>z.id===p.zone).name} for ${fmtFull(p.value)}. After 5% agent fee (${fmtFull(commission)}) and mortgage payoff, you receive ${fmtFull(net)}.`, p.img||IMG[p.zone]);
     s.props.splice(i,1); this.closeSheet(); this.toast('Vendida 💰'); this.render();
   },
 
@@ -1411,7 +1411,7 @@ const Game = {
           }
           p.grossRent=0; p.netRent=0;
           p.status='vacant';
-          this.addLog('pos','Delivery',`New build delivered in ${z.name}! Value ${fmtFull(p.value)} (+${Math.round((p.uplift||0.20)*100)}%). Furnish it (€20K) and rent at double rate, or sell it.`, IMG[z.id]);
+          this.addLog('pos','Delivery',`New build delivered in ${z.name}! Value ${fmtFull(p.value)} (+${Math.round((p.uplift||0.20)*100)}%). Furnish it (€20K) and rent at double rate, or sell it.`, 'https://storage.googleapis.com/marbellasol-media/game-events/santiago-construccion.jpg');
         }
       }
       // reforma progress
@@ -1426,7 +1426,7 @@ const Game = {
           p.cost=Math.round(p.buyPrice+actualCost);
           p.value=Math.round((p.marketValue||p.buyPrice)*(1+(p.reformProfit||0.20)));
           p.grossRent=0; p.netRent=0; p.status='vacant';
-          this.addLog('pos','Renovation',`Robb finished the renovation at ${z.name}. Actual cost ${fmtFull(actualCost)}${extra>0?` (overrun ${fmtFull(extra)})`:''}. Valor ahora ${fmtFull(p.value)} (+${Math.round((p.reformProfit||0.20)*100)}% over total investment).`, p.img||IMG[z.id]);
+          this.addLog('pos','Renovation',`Robb finished the renovation at ${z.name}. Actual cost ${fmtFull(actualCost)}${extra>0?` (overrun ${fmtFull(extra)})`:''}. Value now ${fmtFull(p.value)} (+${Math.round((p.reformProfit||0.20)*100)}% over total investment).`, p.img||IMG[z.id]);
         }
       }
       // rental income & mortgage
