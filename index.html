@@ -993,7 +993,16 @@ const Game = {
     const price=basePrice*(1-d);
     const mv=c.marketValue||price;   // rentas basadas en el valor de mercado justo (los sobreprecio no rentan más)
     let mortgage=0, payment=0, down;
-    if(c.stratKey==='offplan'){ down = c.pay==='cash'? price : price*0.15; }
+    if(c.stratKey==='offplan'){
+      if(c.pay==='cash'){ down = price; }
+      else {
+        // 50% single 30% / 50% split: 20% now + 10% in 6 months
+        const isSplit = Math.random()<0.5;
+        down = isSplit ? price*0.20 : price*0.30;
+        c._splitPayment = isSplit ? price*0.10 : 0;
+        c._splitPayIn = isSplit ? 6 : 0;
+      }
+    }
     else if(c.pay==='cash'){ down=price; }
     else { down=price*0.30; mortgage=price*0.70; payment=this.monthlyPayment(mortgage); }
     // rent estimates based on FAIR market value (mult=1 en mercado; obra nueva 2x tras entrega)
@@ -1024,8 +1033,14 @@ const Game = {
     a+=`<div class="row"><span class="lbl">Precio${B.d?` (−${Math.round(B.d*100)}% negociado)`:''}</span><span class="val${B.d?' g':''}">${fmtFull(B.price)}</span></div>`;
     if(stratKey==='offplan'){
       if(c.pay==='cash'){ a+=`<div class="row"><span class="lbl">Pago al contado (100%)</span><span class="val">${fmtFull(B.down)}</span></div>`; }
-      else { a+=`<div class="row"><span class="lbl">Señal (15%)</span><span class="val">${fmtFull(B.down)}</span></div>`;
-             a+=`<div class="row"><span class="lbl">Resto a la entrega</span><span class="val">financiado</span></div>`; }
+      else {
+        const pct = c._splitPayment ? '20%' : '30%';
+        a+=`<div class="row"><span class="lbl">Down payment (${pct})</span><span class="val">${fmtFull(B.down)}</span></div>`;
+        if(c._splitPayment){
+          a+=`<div class="row"><span class="lbl">2nd payment (10% in 6 months)</span><span class="val">${fmtFull(c._splitPayment)}</span></div>`;
+        }
+        a+=`<div class="row"><span class="lbl">Balance at delivery</span><span class="val">financed via mortgage</span></div>`;
+      }
       a+=`<div class="row"><span class="lbl">Entrega en</span><span class="val">${c.deliverMonths} meses</span></div>`;
       const upl=c.uplift, dev=z.developing||c.santiagoRec, delVal=B.mv*(1+upl), gain=delVal-B.price;
       a+=`<hr><div class="row"><span class="lbl">Valor a la entrega</span><span class="val ${gain>=0?'g':'r'}">${fmtFull(delVal)}</span></div>`;
@@ -1132,7 +1147,7 @@ const Game = {
     const s=this.s, B=this.calcBuy(), c=this.buyCtx, z=B.z, stratKey=c.stratKey;
     if(s.cash<B.upfront || this.debt()+B.mortgage>s.debtCap) return;
     s.cash-=B.upfront;
-    const p={id:s.pid++, zone:c.zoneId, strat:stratKey, bought:s.month, pay:c.pay,
+    const p={id:s.pid++, zone:c.zoneId, strat:stratKey, bought:s.month, pay:c.pay, splitPayment:c._splitPayment||0, splitPayIn:c._splitPayIn||0,
       buyPrice:Math.round(B.price), img:c.img||IMG[c.zoneId], upgrades:{}, rentBonus:0,
       beds:c.beds, m2:c.m2,
       mortgageRate:this.rate(), termLeft:(s.term||RATE_MONTHS), marketValue:Math.round(B.mv),
@@ -1363,17 +1378,64 @@ const Game = {
 
   rejectBroker(){ this.s.brokerDeal=null; this.renderBroker(); this.toast('Deal rechazado'); },
 
+  // ---------- LIFE EVENTS ----------
+  rollLifeEvent(){
+    const s=this.s;
+    const month=s.month;
+    const nw=Math.max(0, this.netWorth());
+
+    // Medical emergency: ~8% chance per month
+    if(Math.random()<0.08){
+      const cost=500;
+      s.cash-=cost;
+      this.addLog('neg','Medical Emergency','😷 Medical emergency — cost: €500.', null);
+    }
+
+    // Car accident: ~4% chance per month
+    if(Math.random()<0.04){
+      const cost=1500;
+      s.cash-=cost;
+      this.addLog('neg','Car Accident','🚗 You had a car accident — repair cost: €1,500.', null);
+    }
+
+    // Christmas expenses: once a year, every 12 months (month 12, 24, 36…)
+    if(month>0 && month%12===0){
+      const cost=Math.round(nw*0.10);
+      if(cost>0){ s.cash-=cost; this.addLog('neg','Christmas Expenses',`🎄 Christmas season — you spent 10% of your net worth: −${fmtFull(cost)}.`, null); }
+    }
+
+    // Annual insurance: once a year, offset 6 months from Christmas (month 6, 18, 30…)
+    if(month>0 && (month+6)%12===0){
+      const cost=Math.round(nw*0.01);
+      if(cost>0){ s.cash-=cost; this.addLog('neg','Annual Insurance',`🛡️ Annual insurance premium — 1% of net worth: −${fmtFull(cost)}.`, null); }
+    }
+  },
+
   // ---------- MONTH ADVANCE ----------
   nextMonth(){
     const s=this.s; if(s.gameOver)return;
     let flow=0;
     const logLen=s.log.length;
     s.brokerDeal=null; // expires
+    // second offplan payment due?
+    s.props.forEach(p=>{
+      if(p.splitPayment>0 && p.splitPayIn>0){
+        p.splitPayIn--;
+        if(p.splitPayIn<=0){
+          const pay2=p.splitPayment; p.splitPayment=0;
+          s.cash-=pay2;
+          const z=ZONES.find(x=>x.id===p.zone);
+          this.addLog('neg','2nd Payment',`📋 Second off-plan instalment due in ${z.name}: −${fmtFull(pay2)}.`, null);
+        }
+      }
+    });
     s.month++;
     // salary
     s.cash+=s.salary; flow+=s.salary;
     // crisis counter
     if(s.crisisMonths>0) s.crisisMonths--;
+    // ---- LIFE EVENTS ----
+    this.rollLifeEvent();
 
     // process properties
     s.props.forEach(p=>{
@@ -1404,9 +1466,10 @@ const Game = {
             p.mortgage=0; p.payment=0;
           } else {
             // financiada: al entregar se formaliza hipoteca 70% and se completa la entrada
-            p.mortgage=Math.round(price*0.70);
-            const remainingEntrada=price*0.15;
-            if(s.cash>=remainingEntrada){ s.cash-=remainingEntrada; } else { p.mortgage+=Math.round(remainingEntrada); }
+            // Mortgage = 70% of price; down was 20% or 30%, balance financed
+            const paidDown = p.splitPayment ? price*0.20 : price*0.30;
+            p.mortgage=Math.round(price - paidDown);
+            if(p.mortgage<0) p.mortgage=0;
             p.payment=this.monthlyPayment(p.mortgage); p.mortgageRate=this.rate(); p.termLeft=(s.term||RATE_MONTHS);
           }
           p.grossRent=0; p.netRent=0;
